@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">IsoSync</string>
+    <string name="tagline">Cross-Platform AI Knowledge &amp; Isomorphic Sync</string>
+    <string name="auth_headline">One Canonical Graph. Every AI Platform.</string>
+    <string name="auth_subtitle">Aggregate projects, theories, and concepts across AI tools, Google Drive, and custom APIs with real-time cloud consistency on your phones and tablets.</string>
+    <string name="action_sign_in_google">Sign in with Google</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_workspace">Vault</string>
+    <string name="nav_autonomy">Autonomy</string>
+    <string name="nav_convert">Convert</string>
+    <string name="nav_connectors">Bridges</string>
+    <string name="nav_analytics">Analytics</string>
+    <string name="cd_app_emblem">IsoSync isomorphic prism emblem</string>
+    <string name="cd_hero_topology">Abstract cyan isometric data network topology</string>
+    <string name="cd_search">Search projects, theories, and concepts</string>
+    <string name="cd_clear_search">Clear search query</string>
+    <string name="cd_copy_payload">Copy formatted payload to clipboard</string>
+    <string name="cd_export_drive">Export to Google Drive</string>
+    <string name="cd_close_detail">Close detail panel</string>
+    <string name="cd_delete_item">Delete record</string>
+    <string name="cd_add_connector">Add API or webhook connector</string>
+    <string name="cd_sync_connector">Run live connector sync</string>
+    <string name="cd_watch_folder">Select folder to watch automatically</string>
+    <string name="cd_run_sweep">Run autonomous folder and AI sweep</string>
+    <string name="cd_undo_action">Undo automated action</string>
+    <string name="cd_open_analytics">Open cross-platform analytics</string>
+    <string name="cd_clear_agent_thread">Clear micro agent conversation thread</string>
+    <string name="cd_send_agent_prompt">Send prompt to IsoSync micro agent</string>
+    <string name="cd_open_persona_studio">Open Identity Profile Studio</string>
+    <string name="cd_translate_message">Translate message into plain practical steps</string>
+    <string name="cd_compare_records">Compare with another vault record</string>
+</resources>

@@ -1,0 +1,493 @@
+{
+  "entities": {
+    "KnowledgeEntity": {
+      "title": "KnowledgeEntity",
+      "description": "Normalized cross-platform project, theory, or concept with isomorphic canonical schema and provenance metadata.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "entityType": {
+          "type": "string",
+          "enum": ["PROJECT", "THEORY", "CONCEPT"],
+          "description": "Canonical knowledge entity category."
+        },
+        "title": {
+          "type": "string",
+          "description": "Concise title of the project, theory, or concept (1..160 chars)."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Normalized executive summary (0..2000 chars)."
+        },
+        "rawContent": {
+          "type": "string",
+          "description": "Original captured content from AI platform, Drive document, or API payload (0..20000 chars)."
+        },
+        "canonicalJson": {
+          "type": "string",
+          "description": "Isomorphic canonical JSON representation (0..25000 chars)."
+        },
+        "sourcePlatform": {
+          "type": "string",
+          "enum": ["GEMINI", "CHATGPT", "CLAUDE", "PERPLEXITY", "GOOGLE_DRIVE", "CUSTOM_API", "MANUAL"],
+          "description": "Originating AI platform or ingestion channel."
+        },
+        "sourceRef": {
+          "type": "string",
+          "description": "Optional filename, Drive reference, or API connector label (0..300 chars)."
+        },
+        "sourceDevice": {
+          "type": "string",
+          "description": "Device model label where this record was captured or updated (0..100 chars)."
+        },
+        "keyClaims": {
+          "type": "array",
+          "description": "Up to 20 extracted structured claims or axioms."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 15 normalized concept tags."
+        },
+        "linkedEntityIds": {
+          "type": "array",
+          "description": "Up to 30 cross-referenced KnowledgeEntity document IDs."
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "description": "Isomorphic schema revision number (1..100)."
+        },
+        "isomorphicConfidence": {
+          "type": "number",
+          "description": "Normalization confidence score from 0.0 to 1.0."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "entityType",
+        "title",
+        "summary",
+        "rawContent",
+        "canonicalJson",
+        "sourcePlatform",
+        "sourceRef",
+        "sourceDevice",
+        "keyClaims",
+        "tags",
+        "linkedEntityIds",
+        "schemaVersion",
+        "isomorphicConfidence",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ConnectorProfile": {
+      "title": "ConnectorProfile",
+      "description": "External data bridge configuration for Google Drive documents, REST APIs, and webhooks.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the connector (1..100 chars)."
+        },
+        "connectorType": {
+          "type": "string",
+          "enum": ["GOOGLE_DRIVE_DOC", "REST_API", "WEBHOOK"],
+          "description": "Connector integration channel type."
+        },
+        "platformLabel": {
+          "type": "string",
+          "description": "Associated AI platform or service label (1..60 chars)."
+        },
+        "endpointUrl": {
+          "type": "string",
+          "description": "Validated HTTPS endpoint URL or Drive document display reference (0..500 chars)."
+        },
+        "httpMethod": {
+          "type": "string",
+          "enum": ["GET", "POST", "DRIVE_SAF"],
+          "description": "Execution transport method."
+        },
+        "authHeaderName": {
+          "type": "string",
+          "description": "Header name for device-local API token injection (0..80 chars)."
+        },
+        "localTokenConfigured": {
+          "type": "boolean",
+          "description": "Indicates whether a private API token is configured locally on device."
+        },
+        "lastSyncStatus": {
+          "type": "string",
+          "enum": ["READY", "SYNCED", "ERROR"],
+          "description": "Latest execution health state."
+        },
+        "lastLatencyMs": {
+          "type": "integer",
+          "description": "Most recent round-trip latency in milliseconds."
+        },
+        "lastSyncNote": {
+          "type": "string",
+          "description": "Short diagnostic note from latest sync run (0..300 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "connectorType",
+        "platformLabel",
+        "endpointUrl",
+        "httpMethod",
+        "authHeaderName",
+        "localTokenConfigured",
+        "lastSyncStatus",
+        "lastLatencyMs",
+        "lastSyncNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SyncEventLog": {
+      "title": "SyncEventLog",
+      "description": "Immutable telemetry audit record for cross-platform ingestion, conversion, Drive sync, and webhook activity.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "connectorName": {
+          "type": "string",
+          "description": "Source connector or module name (1..100 chars)."
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["INGEST", "EXPORT", "CONVERT", "WEBHOOK_SYNC"],
+          "description": "Sync event category."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["SUCCESS", "ERROR"],
+          "description": "Outcome status."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Brief event description (1..400 chars)."
+        },
+        "deviceLabel": {
+          "type": "string",
+          "description": "Originating Android device label (1..100 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Event timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "connectorName",
+        "direction",
+        "status",
+        "summary",
+        "deviceLabel",
+        "createdAt"
+      ]
+    },
+    "AutonomyEvent": {
+      "title": "AutonomyEvent",
+      "description": "Undoable record of an autonomous ingestion, duplicate merge/schema upgrade, concept link discovery, or briefing generation.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "actionType": {
+          "type": "string",
+          "enum": ["AUTO_INGEST", "AUTO_MERGE", "AUTO_LINK", "BRIEFING_UPDATED"],
+          "description": "Autonomous operation category."
+        },
+        "entityId": {
+          "type": "string",
+          "description": "Primary KnowledgeEntity document ID affected (0..128 chars)."
+        },
+        "secondaryEntityId": {
+          "type": "string",
+          "description": "Partner KnowledgeEntity ID for AUTO_LINK actions (0..128 chars)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable headline for the Activity Inbox card (1..180 chars)."
+        },
+        "detail": {
+          "type": "string",
+          "description": "Rationale or merge summary explaining what changed (0..1000 chars)."
+        },
+        "sourceFile": {
+          "type": "string",
+          "description": "Watched folder filename or origin reference (0..300 chars)."
+        },
+        "deviceLabel": {
+          "type": "string",
+          "description": "Device where the autonomous sweep executed (1..100 chars)."
+        },
+        "undone": {
+          "type": "boolean",
+          "description": "Whether the user has reversed this autonomous action."
+        },
+        "rollbackJson": {
+          "type": "string",
+          "description": "Serialized pre-merge entity snapshot enabling exact 1-tap restore (0..15000 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Event creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "actionType",
+        "entityId",
+        "secondaryEntityId",
+        "title",
+        "detail",
+        "sourceFile",
+        "deviceLabel",
+        "undone",
+        "rollbackJson",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AutonomyBriefing": {
+      "title": "AutonomyBriefing",
+      "description": "Proactive Gemini cross-platform intelligence briefing highlighting convergences, contradictions, gaps, and next steps.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "headline": {
+          "type": "string",
+          "description": "Executive synthesis headline (1..200 chars)."
+        },
+        "convergences": {
+          "type": "array",
+          "description": "Up to 8 cross-platform alignments discovered."
+        },
+        "contradictions": {
+          "type": "array",
+          "description": "Up to 8 tensions or conflicting claims detected."
+        },
+        "knowledgeGaps": {
+          "type": "array",
+          "description": "Up to 8 missing links or under-specified areas."
+        },
+        "recommendedActions": {
+          "type": "array",
+          "description": "Up to 8 concrete next actions."
+        },
+        "analyzedEntityCount": {
+          "type": "integer",
+          "description": "Number of vault records analyzed to generate this briefing (0..10000)."
+        },
+        "deviceLabel": {
+          "type": "string",
+          "description": "Originating Android device label (1..100 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "headline",
+        "convergences",
+        "contradictions",
+        "knowledgeGaps",
+        "recommendedActions",
+        "analyzedEntityCount",
+        "deviceLabel",
+        "createdAt"
+      ]
+    },
+    "AgentMessage": {
+      "title": "AgentMessage",
+      "description": "Cloud-synced conversational turn between the user and IsoSync's interactive orbital micro agent.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["USER", "AGENT"],
+          "description": "Message speaker role."
+        },
+        "content": {
+          "type": "string",
+          "description": "Prompt or response body text (1..6000 chars)."
+        },
+        "intentType": {
+          "type": "string",
+          "enum": ["QUERY", "CAPTURE", "AUTONOMY_ACTION", "ONBOARDING"],
+          "description": "Classified micro agent workflow intent."
+        },
+        "referencedEntityIds": {
+          "type": "array",
+          "description": "Up to 10 KnowledgeEntity IDs cited in the agent response."
+        },
+        "actionSummary": {
+          "type": "string",
+          "description": "Optional badge summary for captures, sweeps, or link actions (0..240 chars)."
+        },
+        "deviceLabel": {
+          "type": "string",
+          "description": "Originating Android device label (1..100 chars)."
+        },
+        "personaName": {
+          "type": "string",
+          "description": "Optional responding persona display name (0..60 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Message creation timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "role",
+        "content",
+        "intentType",
+        "referencedEntityIds",
+        "actionSummary",
+        "deviceLabel",
+        "createdAt"
+      ]
+    },
+    "PersonaProfile": {
+      "title": "PersonaProfile",
+      "description": "User-authored or Drive-imported custom Identity Profile instruction set synced across devices.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Persona display name (1..60 chars)."
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Short description of voice and focus (0..140 chars)."
+        },
+        "instructionText": {
+          "type": "string",
+          "description": "Identity instruction prompt text (1..12000 chars)."
+        },
+        "enableResonanceAction": {
+          "type": "boolean",
+          "description": "Whether the persona emits Resonance -> Action operational callout lines."
+        },
+        "enableMultiEntity": {
+          "type": "boolean",
+          "description": "Whether the persona coordinates multiple AI and human voices."
+        },
+        "accentStyle": {
+          "type": "string",
+          "enum": ["CYAN", "INDIGO", "EMERALD"],
+          "description": "Visual accent theme for the orbital core and persona badge."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "tagline",
+        "instructionText",
+        "enableResonanceAction",
+        "enableMultiEntity",
+        "accentStyle",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/entities/{entityId}": {
+      "schema": { "$ref": "#/entities/KnowledgeEntity" },
+      "description": "User-isolated normalized projects, theories, and concepts synced in real time."
+    },
+    "/users/{userId}/connectors/{connectorId}": {
+      "schema": { "$ref": "#/entities/ConnectorProfile" },
+      "description": "User-isolated Google Drive, REST API, and Webhook connector definitions."
+    },
+    "/users/{userId}/sync_logs/{logId}": {
+      "schema": { "$ref": "#/entities/SyncEventLog" },
+      "description": "User-isolated telemetry log of isomorphic conversions and connector synchronizations."
+    },
+    "/users/{userId}/autonomy_events/{eventId}": {
+      "schema": { "$ref": "#/entities/AutonomyEvent" },
+      "description": "User-isolated undoable Activity Inbox feed for autonomous ingests, merges, and link discoveries."
+    },
+    "/users/{userId}/autonomy_briefings/{briefingId}": {
+      "schema": { "$ref": "#/entities/AutonomyBriefing" },
+      "description": "User-isolated proactive AI briefings analyzing convergences and contradictions across the vault."
+    },
+    "/users/{userId}/agent_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AgentMessage" },
+      "description": "User-isolated micro agent conversation history synced in real time across devices."
+    },
+    "/users/{userId}/persona_profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/PersonaProfile" },
+      "description": "User-isolated custom Identity Profile instruction documents synced across devices."
+    }
+  }
+}

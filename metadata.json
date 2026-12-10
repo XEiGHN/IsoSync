@@ -1,0 +1,6 @@
+{
+  "name": "IsoSync",
+  "description": "Cross-platform AI knowledge hub with isomorphic schema conversion, real-time Firestore sync, Google Drive import/export, and analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

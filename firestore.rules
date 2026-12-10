@@ -1,0 +1,398 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStringList(listVal, maxItems) {
+      return listVal is list &&
+             listVal.size() <= maxItems &&
+             (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    function isValidEntityType(val) {
+      return val is string && val in ['PROJECT', 'THEORY', 'CONCEPT'];
+    }
+
+    function isValidPlatform(val) {
+      return val is string && val in [
+        'GEMINI', 'CHATGPT', 'CLAUDE', 'PERPLEXITY',
+        'GOOGLE_DRIVE', 'CUSTOM_API', 'MANUAL'
+      ];
+    }
+
+    function isValidConnectorType(val) {
+      return val is string && val in ['GOOGLE_DRIVE_DOC', 'REST_API', 'WEBHOOK'];
+    }
+
+    function isValidHttpMethod(val) {
+      return val is string && val in ['GET', 'POST', 'DRIVE_SAF'];
+    }
+
+    function isValidSyncStatus(val) {
+      return val is string && val in ['READY', 'SYNCED', 'ERROR'];
+    }
+
+    function isValidDirection(val) {
+      return val is string && val in ['INGEST', 'EXPORT', 'CONVERT', 'WEBHOOK_SYNC'];
+    }
+
+    function isValidLogStatus(val) {
+      return val is string && val in ['SUCCESS', 'ERROR'];
+    }
+
+    function isValidAutonomyActionType(val) {
+      return val is string && val in ['AUTO_INGEST', 'AUTO_MERGE', 'AUTO_LINK', 'BRIEFING_UPDATED'];
+    }
+
+    function isValidAgentRole(val) {
+      return val is string && val in ['USER', 'AGENT'];
+    }
+
+    function isValidAgentIntent(val) {
+      return val is string && val in ['QUERY', 'CAPTURE', 'AUTONOMY_ACTION', 'ONBOARDING'];
+    }
+
+    function isValidPersonaAccent(val) {
+      return val is string && val in ['CYAN', 'INDIGO', 'EMERALD'];
+    }
+
+    function isValidKnowledgeEntity(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidEntityType(data.entityType) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.summary is string && data.summary.size() <= 2000 &&
+             data.rawContent is string && data.rawContent.size() <= 20000 &&
+             data.canonicalJson is string && data.canonicalJson.size() <= 25000 &&
+             isValidPlatform(data.sourcePlatform) &&
+             data.sourceRef is string && data.sourceRef.size() <= 300 &&
+             data.sourceDevice is string && data.sourceDevice.size() <= 100 &&
+             isValidStringList(data.keyClaims, 20) &&
+             isValidStringList(data.tags, 15) &&
+             isValidStringList(data.linkedEntityIds, 30) &&
+             data.schemaVersion is int && data.schemaVersion >= 1 && data.schemaVersion <= 100 &&
+             data.isomorphicConfidence is number && data.isomorphicConfidence >= 0.0 && data.isomorphicConfidence <= 1.0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidConnectorProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             isValidConnectorType(data.connectorType) &&
+             data.platformLabel is string && data.platformLabel.size() >= 1 && data.platformLabel.size() <= 60 &&
+             data.endpointUrl is string && data.endpointUrl.size() <= 500 &&
+             isValidHttpMethod(data.httpMethod) &&
+             data.authHeaderName is string && data.authHeaderName.size() <= 80 &&
+             data.localTokenConfigured is bool &&
+             isValidSyncStatus(data.lastSyncStatus) &&
+             data.lastLatencyMs is int && data.lastLatencyMs >= 0 && data.lastLatencyMs <= 600000 &&
+             data.lastSyncNote is string && data.lastSyncNote.size() <= 300 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSyncEventLog(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.connectorName is string && data.connectorName.size() >= 1 && data.connectorName.size() <= 100 &&
+             isValidDirection(data.direction) &&
+             isValidLogStatus(data.status) &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 400 &&
+             data.deviceLabel is string && data.deviceLabel.size() >= 1 && data.deviceLabel.size() <= 100 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidAutonomyEvent(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidAutonomyActionType(data.actionType) &&
+             data.entityId is string && data.entityId.size() <= 128 &&
+             data.secondaryEntityId is string && data.secondaryEntityId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 180 &&
+             data.detail is string && data.detail.size() <= 1000 &&
+             data.sourceFile is string && data.sourceFile.size() <= 300 &&
+             data.deviceLabel is string && data.deviceLabel.size() >= 1 && data.deviceLabel.size() <= 100 &&
+             data.undone is bool &&
+             data.rollbackJson is string && data.rollbackJson.size() <= 15000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAutonomyBriefing(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.headline is string && data.headline.size() >= 1 && data.headline.size() <= 200 &&
+             isValidStringList(data.convergences, 8) &&
+             isValidStringList(data.contradictions, 8) &&
+             isValidStringList(data.knowledgeGaps, 8) &&
+             isValidStringList(data.recommendedActions, 8) &&
+             data.analyzedEntityCount is int && data.analyzedEntityCount >= 0 && data.analyzedEntityCount <= 10000 &&
+             data.deviceLabel is string && data.deviceLabel.size() >= 1 && data.deviceLabel.size() <= 100 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidAgentMessage(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidAgentRole(data.role) &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 6000 &&
+             isValidAgentIntent(data.intentType) &&
+             isValidStringList(data.referencedEntityIds, 10) &&
+             data.actionSummary is string && data.actionSummary.size() <= 240 &&
+             data.deviceLabel is string && data.deviceLabel.size() >= 1 && data.deviceLabel.size() <= 100 &&
+             (!('personaName' in data) || (data.personaName is string && data.personaName.size() <= 60)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidPersonaProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.tagline is string && data.tagline.size() <= 140 &&
+             data.instructionText is string && data.instructionText.size() >= 1 && data.instructionText.size() <= 12000 &&
+             data.enableResonanceAction is bool &&
+             data.enableMultiEntity is bool &&
+             isValidPersonaAccent(data.accentStyle) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      // Knowledge entities subcollection
+      match /entities/{entityId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(entityId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(entityId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'entityType', 'title', 'summary', 'rawContent',
+                           'canonicalJson', 'sourcePlatform', 'sourceRef', 'sourceDevice',
+                           'keyClaims', 'tags', 'linkedEntityIds', 'schemaVersion',
+                           'isomorphicConfidence', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'entityType', 'title', 'summary', 'rawContent',
+                           'canonicalJson', 'sourcePlatform', 'sourceRef', 'sourceDevice',
+                           'keyClaims', 'tags', 'linkedEntityIds', 'schemaVersion',
+                           'isomorphicConfidence', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidKnowledgeEntity(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(entityId) &&
+                         isValidKnowledgeEntity(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action: Edit full or partial entity metadata & schema (includes auto-merge & undo restore)
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'entityType', 'title', 'summary', 'rawContent', 'canonicalJson',
+                             'sourcePlatform', 'sourceRef', 'sourceDevice', 'keyClaims',
+                             'tags', 'linkedEntityIds', 'schemaVersion', 'isomorphicConfidence',
+                             'updatedAt'
+                           ]) ||
+                           // Action: Update cross-entity links only
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'linkedEntityIds', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(entityId);
+      }
+
+      // Connector profiles subcollection
+      match /connectors/{connectorId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(connectorId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(connectorId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'connectorType', 'platformLabel',
+                           'endpointUrl', 'httpMethod', 'authHeaderName',
+                           'localTokenConfigured', 'lastSyncStatus', 'lastLatencyMs',
+                           'lastSyncNote', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'connectorType', 'platformLabel',
+                           'endpointUrl', 'httpMethod', 'authHeaderName',
+                           'localTokenConfigured', 'lastSyncStatus', 'lastLatencyMs',
+                           'lastSyncNote', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidConnectorProfile(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(connectorId) &&
+                         isValidConnectorProfile(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action: Edit connector configuration
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'name', 'connectorType', 'platformLabel', 'endpointUrl',
+                             'httpMethod', 'authHeaderName', 'localTokenConfigured', 'updatedAt'
+                           ]) ||
+                           // Action: Record connector sync telemetry
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'lastSyncStatus', 'lastLatencyMs', 'lastSyncNote', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(connectorId);
+      }
+
+      // Immutable sync event telemetry logs
+      match /sync_logs/{logId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(logId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'connectorName', 'direction', 'status',
+                           'summary', 'deviceLabel', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'connectorName', 'direction', 'status',
+                           'summary', 'deviceLabel', 'createdAt'
+                         ]) &&
+                         isValidSyncEventLog(incoming(), userId);
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+
+      // Undoable autonomous activity inbox events
+      match /autonomy_events/{eventId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(eventId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(eventId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'actionType', 'entityId', 'secondaryEntityId',
+                           'title', 'detail', 'sourceFile', 'deviceLabel',
+                           'undone', 'rollbackJson', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'actionType', 'entityId', 'secondaryEntityId',
+                           'title', 'detail', 'sourceFile', 'deviceLabel',
+                           'undone', 'rollbackJson', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidAutonomyEvent(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(eventId) &&
+                         isValidAutonomyEvent(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         existing().undone == false &&
+                         incoming().undone == true &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['undone', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(eventId);
+      }
+
+      // Proactive AI intelligence briefings (immutable snapshots)
+      match /autonomy_briefings/{briefingId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(briefingId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(briefingId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'headline', 'convergences', 'contradictions',
+                           'knowledgeGaps', 'recommendedActions', 'analyzedEntityCount',
+                           'deviceLabel', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'headline', 'convergences', 'contradictions',
+                           'knowledgeGaps', 'recommendedActions', 'analyzedEntityCount',
+                           'deviceLabel', 'createdAt'
+                         ]) &&
+                         isValidAutonomyBriefing(incoming(), userId);
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(briefingId);
+      }
+
+      // Cloud-synced interactive micro agent messages (immutable append-only turns)
+      match /agent_messages/{messageId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(messageId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(messageId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'role', 'content', 'intentType',
+                           'referencedEntityIds', 'actionSummary', 'deviceLabel', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'role', 'content', 'intentType',
+                           'referencedEntityIds', 'actionSummary', 'deviceLabel', 'personaName', 'createdAt'
+                         ]) &&
+                         isValidAgentMessage(incoming(), userId);
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+
+      // Custom cloud-synced Identity Profiles (Lumina/Luminexus extensions & imported docs)
+      match /persona_profiles/{profileId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(profileId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(profileId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'tagline', 'instructionText',
+                           'enableResonanceAction', 'enableMultiEntity', 'accentStyle',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'tagline', 'instructionText',
+                           'enableResonanceAction', 'enableMultiEntity', 'accentStyle',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidPersonaProfile(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(profileId) &&
+                         isValidPersonaProfile(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'tagline', 'instructionText',
+                           'enableResonanceAction', 'enableMultiEntity', 'accentStyle',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(profileId);
+      }
+    }
+  }
+}
